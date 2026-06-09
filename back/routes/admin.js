@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const Book = require("../models/BookSchema");
+const Item = require("../models/ItemSchema");
 const multer = require("multer");
 const { cookieAuth } = require("../auth/middleware");
 
@@ -16,7 +16,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage: storage });
 router.post(
-  "/createBook",
+  "/createItem",
   cookieAuth,
   upload.single("coverImage"),
   async (req, res) => {
@@ -39,7 +39,7 @@ router.post(
           .json({ error: "Все поля должны быть заполнены" });
       }
 
-      const newBook = new Book({
+      const newItem = new Item({
         title,
         author,
         description,
@@ -52,22 +52,22 @@ router.post(
         coverImage: req.file?.filename,
       });
 
-      await newBook.save();
-      res.status(201).json({ message: "Товар создан", book: newBook });
+      await newItem.save();
+      res.status(201).json({ message: "Товар создан", item: newItem });
     } catch (error) {
       res.status(500).json({ error: error.message });
     }
   },
 );
 
-router.get("/getBooks", cookieAuth, async (req, res) => {
+router.get("/getItems", cookieAuth, async (req, res) => {
   try {
     if (req.user.role !== "admin") {
       return res.status(403).json({ message: "Доступ запрщен. Вы не админ." });
     }
-    const books = await Book.find().populate("category", "name");
+    const items = await Item.find().populate("category", "name");
 
-    return res.json(books);
+    return res.json(items);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -75,41 +75,41 @@ router.get("/getBooks", cookieAuth, async (req, res) => {
 
 router.get("/:id", async (req, res) => {
   try {
-    const book = await Book.findById(req.params.id).populate(
+    const item = await Item.findById(req.params.id).populate(
       "category",
       "name",
     );
-    if (!book) {
-      return res.status(404).json({ message: "Book Is Not Found" });
+    if (!item) {
+      return res.status(404).json({ message: "Товары не найдены" });
     }
 
-    return res.json(book);
+    return res.json(item);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-router.put("/updateBook/:id", async (req, res) => {
+router.put("/updateItem/:id", async (req, res) => {
   try {
-    const book = await Book.findByIdAndUpdate(req.params.id, req.body, {
+    const item = await Item.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
     }).populate("category", "name");
 
-    if (!book) {
+    if (!item) {
       return res.status(404).json({ message: "Товар не найден" });
     }
-    res.json({ message: "Товар обновлен", book });
+    res.json({ message: "Товар обновлен", item });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-router.delete("/deleteBook/:id", async (req, res) => {
+router.delete("/deleteItem/:id", async (req, res) => {
   try {
-    const book = await Book.findByIdAndDelete(req.params.id);
+    const item = await Item.findByIdAndDelete(req.params.id);
 
-    if (!book) {
-      return res.status(404).json({ message: "Book not found" });
+    if (!item) {
+      return res.status(404).json({ message: "Товар не найден" });
     }
 
     res.json({ message: "Товар удален" });

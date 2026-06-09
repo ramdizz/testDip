@@ -1,22 +1,16 @@
-import React from "react";
-import Hero from "../components/Hero";
-import Highlights from "../components/Highlights";
-import FeaturedProducts from "../components/FeaturedProducts";
-import OnSaleProducts from "../components/OnSaleProducts";
-import DiscountPercent from "../components/DiscountPercent";
-function Home() {
-  return (
-    <div>
-      <Hero />
+import React from "react"
+import Hero from "../components/Hero"
+import Highlights from "../components/Highlights"
 
-      <div className="p-10 lg:px-52">
-        <Highlights />
-        <FeaturedProducts />
-        <OnSaleProducts />
-        <DiscountPercent />
-      </div>
-    </div>
-  );
+function Home() {
+	return (
+		<div>
+			<Hero />
+			<div className='p-6 lg:p-10 lg:px-52'>
+				<Highlights />
+			</div>
+		</div>
+	)
 }
 
-export default Home;
+export default Home
